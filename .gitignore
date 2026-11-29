@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.py[cod]
+bad.json
+demo_file.txt
+existing_file.txt
+report.csv
+report.json
+safe_data.bak
+safe_data.txt
+test.log
+users.csv
+users.json
+backup_data/
+source_data/
+.idea/
