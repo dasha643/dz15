@@ -1,28 +1,37 @@
-import json
 import csv
+import json
 from collections import Counter
+
 from utils.context_managers import FileContextManager
 
-def analyze_logs(log_path: str, json_out: str, csv_out: str):
+LOG_LEVELS = ("INFO", "WARNING", "ERROR")
+
+
+def analyze_logs(log_path: str, json_out: str, csv_out: str) -> None:
     levels = Counter()
     messages = Counter()
 
-    with FileContextManager(log_path, 'r') as file:
+    with FileContextManager(log_path, "r", encoding="utf-8") as file:
         for line in file:
-            parts = line.strip().split(' ', 3)
-            if len(parts) >= 4:
-                level = parts[2]
-                msg = parts[3]
-                if level in ['INFO', 'WARNING', 'ERROR']:
-                    levels[level] += 1
-                messages[msg] += 1
+            parts = line.strip().split(" ", 3)
+            if len(parts) < 4:
+                continue
 
-    report = {"levels": dict(levels), "top_messages": messages.most_common(5)}
+            level = parts[2]
+            msg = parts[3]
+            if level in LOG_LEVELS:
+                levels[level] += 1
+            messages[msg] += 1
 
-    with FileContextManager(json_out, 'w') as file:
-        json.dump(report, file, indent=4)
+    report = {
+        "levels": dict(levels),
+        "top_messages": messages.most_common(5),
+    }
 
-    with FileContextManager(csv_out, 'w', newline='') as file:
+    with FileContextManager(json_out, "w", encoding="utf-8") as file:
+        json.dump(report, file, indent=4, ensure_ascii=False)
+
+    with FileContextManager(csv_out, "w", newline="", encoding="utf-8") as file:
         writer = csv.writer(file)
         writer.writerow(["Metric", "Value"])
         for key, value in levels.items():

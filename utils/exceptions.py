@@ -1,7 +1,7 @@
 class FileManagerError(Exception):
-    """виняток для додатку"""
+    """базовий виняток для файлового менеджера"""
     pass
 
 class SafeWriteError(FileManagerError):
-    """помилка при безпечному записі файлу"""
+    """помилка під час безпечного запису файлу"""
     pass
