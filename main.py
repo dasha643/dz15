@@ -14,14 +14,15 @@ from utils.log import logger
 
 
 def demo_context_managers() -> None:
-    logger.info("завдання C")
+    """Демонструє роботу контекстних менеджерів (завдання C)."""
+    logger.info("Завдання C: контекстні менеджери")
 
     with ExecutionTimer("таймер"), LoggingContext("читання файлу"):
         try:
             with FileContextManager("missing.txt", "r"):
                 pass
         except FileNotFoundError as exp:
-            logger.error(f"оброблено помилку {exp}")
+            logger.error("оброблено помилку %s", exp)
 
     with ExceptionHandlingContext(FileNotFoundError):
         with FileContextManager("missing.txt", "r"):
@@ -35,17 +36,19 @@ def demo_context_managers() -> None:
         with DirectoryContextManager("fake_folder"):
             pass
     except NotADirectoryError as exp:
-        logger.error(f"оброблено помилку {exp}")
+        logger.error("оброблено помилку %s", exp)
 
 
 def demo_basic_operations() -> None:
-    logger.info("пункт 1, 2, 3")
+    """пункти 1, 2, 3"""
+
+    logger.info("Пункти 1, 2, 3: базові операції")
 
     file_op.create_file("demo_file.txt")
     file_op.write_file("demo_file.txt", "початковий текст")
     file_op.append_file("demo_file.txt", "доданий текст")
     content = file_op.read_file("demo_file.txt")
-    logger.info(f"пункт 1. вміст файлу {content}")
+    logger.info("пункт 1. вміст файлу %s", content)
 
     file_op.copy_file("demo_file.txt", "demo_copy.txt")
     file_op.move_file("demo_copy.txt", "demo_moved.txt")
@@ -59,10 +62,10 @@ def demo_basic_operations() -> None:
     found_txt = dir_op.recursive_search(".", "*.txt")
     file_size = dir_op.get_file_size("demo_file.txt")
     file_ext = dir_op.get_file_extension("demo_file.txt")
-    logger.info(f"пункт 2. список файлів у папці {files_list}")
-    logger.info(f"пункт 2. рекурсивний пошук {found_txt}")
-    logger.info(f"пункт 2. розмір файлу {file_size}")
-    logger.info(f"пункт 2. розширення файлу {file_ext}")
+    logger.info("пункт 2. список файлів у папці %s", files_list)
+    logger.info("пункт 2. рекурсивний пошук %s", found_txt)
+    logger.info("пункт 2. розмір файлу %s", file_size)
+    logger.info("пункт 2. розширення файлу %s", file_ext)
     dir_op.delete_empty_dir("test_dir_op")
     logger.info("пункт 2. порожню директорію видалено")
 
@@ -76,22 +79,24 @@ def demo_basic_operations() -> None:
 
     loaded_users = data_processing.read_csv("users.csv")
     logger.info(
-        f"пункт 3. читання з CSV, кількість записів {len(loaded_users)}"
+        "пункт 3. читання з CSV, кількість записів %s", len(loaded_users)
     )
 
     filtered = data_processing.filter_users(loaded_users, "age", "25")
-    logger.info(f"пункт 3. фільтрація (вік 25) {filtered}")
-
+    logger.info("пункт 3. фільтрація (вік 25) %s", filtered)
 
     file_op.write_file("users.json", json.dumps(users))
     imported = data_processing.import_json("users.json")
     logger.info(
-        f"пункт 3. імпорт JSON виконано. завантажено записів {len(imported)}"
+        "пункт 3. імпорт JSON виконано. завантажено записів %s",
+        len(imported),
     )
 
 
 def demo_exceptions() -> None:
-    logger.info("обробка винятків")
+    """демонструє обробку винятків"""
+
+    logger.info("Обробка винятків")
 
     try:
         file_op.read_file("this_file_does_not_exist.txt")
@@ -102,8 +107,8 @@ def demo_exceptions() -> None:
         file_op.create_file("/root/test_permission.txt")
     except PermissionError:
         logger.error("оброблено PermissionError. немає прав доступу")
-    except OSError:
-        pass
+    except OSError as exp:
+        logger.warning("інший OSError: %s", exp)
 
     try:
         dir_op.create_dir("demo_file.txt")
@@ -123,8 +128,10 @@ def demo_exceptions() -> None:
             "оброблено PermissionError. блокує читання директорії"
         )
     finally:
-        if Path(test_dir_path).exists():
+        try:
             dir_op.delete_empty_dir(test_dir_path)
+        except OSError:
+            pass
 
     try:
         with DirectoryContextManager("main.py"):
@@ -140,48 +147,47 @@ def demo_exceptions() -> None:
     try:
         file_op.delete_file("non_existent_file_to_delete.txt")
     except OSError as exp:
-        logger.error(f"оброблено загальний OSError {exp}")
+        logger.error("оброблено загальний OSError %s", exp)
 
 
 def demo_advanced_tasks() -> None:
-    logger.info("завдання A, B, D")
+    """завдання A, B, D"""
 
-    logger.info("завдання A. старт резервного копіювання")
-    Path("source_data").mkdir(exist_ok=True)
+    logger.info("Завдання A, B, D")
+
+    logger.info("Завдання A. старт резервного копіювання")
+    Path("source_data").mkdir(parents=True, exist_ok=True)
     file_op.write_file("source_data/test.txt", "Data for backup")
     report = backup.backup_directory("source_data", "backup_data")
-    logger.info(f"завдання A. звіт про бекап {report}")
+    logger.info("Завдання A. звіт про бекап %s", report)
     backup.restore_file("backup_data/test.txt", "source_data/restored.txt")
-    logger.info("завдання A. відновлення файлу успішне")
+    logger.info("Завдання A. відновлення файлу успішне")
 
-    logger.info("завдання B. старт аналізу логів")
+    logger.info("Завдання B. старт аналізу логів")
     test_log = (
         "2026-11-29 10:00:00 INFO User logged in\n"
         "2026-11-29 10:01:00 ERROR Database failed\n"
         "2026-11-29 10:02:00 WARNING Low memory"
     )
     file_op.write_file("test.log", test_log)
-    analyz_log.analyze_logs("test.log", "report.json", "report.csv")
+    analyze_log.analyze_logs("test.log", "report.json", "report.csv")
     logger.info(
-        "завдання B. логи проаналізовано. створено report.json та report.csv"
+        "Завдання B. логи проаналізовано. створено report.json та report.csv"
     )
 
-    logger.info("завдання D. старт безпечного запису")
+    logger.info("Завдання D. старт безпечного запису")
     safe_writer.safe_write("safe_data.txt", "Secure information")
-    logger.info("завдання D. безпечний запис виконано")
+    logger.info("Завдання D. безпечний запис виконано")
 
 
 def main() -> None:
+    """точка входу демонстраційного застосунку"""
+
     logger.info("запуск консольного застосунку")
-
     demo_context_managers()
-
     demo_basic_operations()
-
     demo_exceptions()
-
     demo_advanced_tasks()
-
     logger.info("всі перевірки було зроблено")
 
 
