@@ -8,6 +8,8 @@ LOG_LEVELS = ("INFO", "WARNING", "ERROR")
 
 
 def analyze_logs(log_path: str, json_out: str, csv_out: str) -> None:
+    """аналізує лог-файл та зберігає звіт у JSON і CSV"""
+
     levels = Counter()
     messages = Counter()
 

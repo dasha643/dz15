@@ -8,7 +8,7 @@ from utils.log import logger
 
 
 class FileContextManager:
-    """відкриття та закриття файлів"""
+    """контекстний менеджер для відкриття та закриття файлів"""
 
     def __init__(
         self,
@@ -17,6 +17,8 @@ class FileContextManager:
         encoding: str | None = "utf-8",
         **kwargs: Any,
     ) -> None:
+        """ініціалізує контекстний менеджер для роботи з файлом"""
+
         self.filepath = Path(filepath)
         self.mode = mode
         self.encoding = encoding
@@ -24,6 +26,8 @@ class FileContextManager:
         self.file: Any = None
 
     def __enter__(self) -> Any:
+        """відкриває файл і повертає файловий об'єкт"""
+
         open_kwargs = dict(self.kwargs)
         if "b" not in self.mode and self.encoding is not None:
             open_kwargs["encoding"] = self.encoding
@@ -36,21 +40,27 @@ class FileContextManager:
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
     ) -> bool:
+        """закриває файл і логує виняток, якщо він стався"""
+
         if self.file is not None:
             self.file.close()
         if exc_type is not None:
-            logger.error(f"помилка у FileContextManager: {exc_val}")
+            logger.error("помилка у FileContextManager: %s", exc_val)
         return False
 
 
 class ExecutionTimer:
-    """вимірювання часу виконання операції"""
+    """контекстний менеджер для вимірювання часу виконання операції"""
 
     def __init__(self, name: str = "Operation") -> None:
+        """ініціалізує таймер"""
+
         self.name = name
         self.start: float = 0.0
 
     def __enter__(self) -> "ExecutionTimer":
+        """запускає таймер"""
+
         self.start = time.perf_counter()
         return self
 
@@ -60,21 +70,27 @@ class ExecutionTimer:
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
     ) -> bool:
+        """зупиняє таймер і логує витрачений час"""
         elapsed = time.perf_counter() - self.start
-        logger.info(f"[{self.name}] час {elapsed:.4f}")
+        logger.info("[%s] час %.4f", self.name, elapsed)
         return False
 
 
 class DirectoryContextManager:
-    """зміна робочої директорії з поверненням попередньої"""
+    """контекстний менеджер для тимчасової зміни робочої директорії"""
 
     def __init__(self, target_dir: str | Path) -> None:
+        """ініціалізує менеджер"""
+
         self.target = Path(target_dir).resolve()
-        self.original = Path.cwd()
+        self.original: Path | None = None
 
     def __enter__(self) -> "DirectoryContextManager":
+        """запам'ятовує поточну директорію та переходить у цільову"""
+
         if not self.target.is_dir():
             raise NotADirectoryError(f"{self.target} не є директорією")
+        self.original = Path.cwd()
         os.chdir(self.target)
         return self
 
@@ -84,28 +100,24 @@ class DirectoryContextManager:
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
     ) -> bool:
-        os.chdir(self.original)
+        """повертається до попередньої робочої директорії"""
+
+        if self.original is not None:
+            os.chdir(self.original)
         return False
 
 
-class TimerContext(ExecutionTimer):
-    """контекстний менеджер для заміру часу"""
-    pass
-
-
-class TemporaryDirectoryContext(DirectoryContextManager):
-    """контекстний менеджер для тимчасової зміни директорії"""
-    pass
-
-
 class LoggingContext:
-    """логування початку та завершення операції"""
+    """контекстний менеджер для логування початку та завершення операції"""
 
     def __init__(self, action: str) -> None:
+        """ініціалізує менеджер"""
+
         self.action = action
 
     def __enter__(self) -> "LoggingContext":
-        logger.info(f"початок {self.action}")
+        """логує початок операції"""
+        logger.info("початок %s", self.action)
         return self
 
     def __exit__(
@@ -114,20 +126,25 @@ class LoggingContext:
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
     ) -> bool:
+        """логує успішне завершення або помилку операції"""
         if exc_type is not None:
-            logger.error(f"помилка в {self.action}: {exc_val}")
+            logger.error("помилка в %s: %s", self.action, exc_val)
         else:
-            logger.info(f"успішно {self.action}")
+            logger.info("успішно %s", self.action)
         return False
 
 
 class ExceptionHandlingContext:
-    """перехоплення та логування вказаних винятків"""
+    """контекстний менеджер для перехоплення та логування винятків"""
 
     def __init__(self, *exceptions: type[BaseException]) -> None:
+        """ініціалізує менеджер"""
+
         self.exceptions = exceptions
 
     def __enter__(self) -> "ExceptionHandlingContext":
+        """повертає сам менеджер"""
+
         return self
 
     def __exit__(
@@ -136,8 +153,14 @@ class ExceptionHandlingContext:
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
     ) -> bool:
-        if exc_type is not None and issubclass(exc_type, self.exceptions):
+        """перехоплює виняток, якщо він належить до вказаних типів"""
+
+        if (
+            exc_type is not None
+            and self.exceptions
+            and issubclass(exc_type, self.exceptions)
+        ):
             exc_name = exc_type.__name__
-            logger.warning(f"перехоплено {exc_name}: {exc_val}")
+            logger.warning("перехоплено %s: %s", exc_name, exc_val)
             return True
         return False

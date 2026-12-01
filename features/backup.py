@@ -3,6 +3,8 @@ from pathlib import Path
 
 
 def backup_directory(src_dir: str, backup_dir: str) -> list[str]:
+    """створює резервну копію директорії та повертає звіт"""
+
     src = Path(src_dir)
     dst = Path(backup_dir)
     dst.mkdir(parents=True, exist_ok=True)
@@ -33,4 +35,6 @@ def backup_directory(src_dir: str, backup_dir: str) -> list[str]:
 
 
 def restore_file(backup_path: str, original_path: str) -> None:
+    """відновлює файл з резервної копії"""
+
     shutil.copy2(backup_path, original_path)

@@ -7,6 +7,8 @@ from utils.log import logger
 
 
 def import_json(path: str) -> list[Any]:
+    """завантажує дані з JSON"""
+
     try:
         with FileContextManager(path, "r", encoding="utf-8") as file:
             return json.load(file)
@@ -19,6 +21,8 @@ def import_json(path: str) -> list[Any]:
 
 
 def export_csv(path: str, data: list[dict[str, Any]]) -> None:
+    """експортує список словників у CSV"""
+
     if not data:
         return
 
@@ -29,11 +33,13 @@ def export_csv(path: str, data: list[dict[str, Any]]) -> None:
 
 
 def read_csv(path: str) -> list[dict[str, str]]:
+    """читає CSV у список словників"""
+
     with FileContextManager(path, "r", encoding="utf-8") as file:
         return list(csv.DictReader(file))
 
 
-def filter_users(
-    users: list[dict[str, Any]], key: str, value: Any
-) -> list[dict[str, Any]]:
+def filter_users(users: list[dict[str, Any]], key: str, value: Any) -> list[dict[str, Any]]:
+    """фільтрує користувачів за значенням ключа"""
+
     return [user for user in users if user.get(key) == value]

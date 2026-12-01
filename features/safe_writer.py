@@ -8,6 +8,8 @@ from utils.exceptions import SafeWriteError
 
 
 def safe_write(target_path: str, data: str) -> None:
+    """записує дані у файл з перевіркою цілісності"""
+
     target = Path(target_path)
     target.parent.mkdir(parents=True, exist_ok=True)
 

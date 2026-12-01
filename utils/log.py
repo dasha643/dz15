@@ -2,6 +2,8 @@ import logging
 
 
 def logger_setup() -> logging.Logger:
+    """налаштовує та повертає логер для файлового менеджера"""
+
     logger = logging.getLogger("filemanager")
     logger.setLevel(logging.INFO)
     if not logger.handlers:
